@@ -29,7 +29,8 @@ const NODES = {
   fa:   ['NGFW A', '10.20.0.1'], f2: ['NGFW B', '10.20.0.1'],
   ion:  ['Branch ION', '10.20.0.1'], dci: ['DC ION', '203.0.113.10'], ctl: ['Controller', '198.51.100.80'],
   isp1: ['Circuit 1', ''], isp2: ['Circuit 2', ''], pa: ['Prisma Access', '203.0.113.200'],
-  saas: ['SaaS app', '203.0.113.150'], mob: ['Remote user', '198.51.100.201'], dcfw: ['DC firewall', '198.51.100.1']
+  saas: ['SaaS app', '203.0.113.150'], mob: ['Remote user', '198.51.100.201'], dcfw: ['DC firewall', '198.51.100.1'],
+  ocsp: ['OCSP responder', '198.51.100.90']
 };
 const PUBLIC_IP = '192.0.2.10'; // the gateway's NAT address
 
