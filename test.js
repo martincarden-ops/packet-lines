@@ -1,5 +1,6 @@
 // node test.js: checks every lesson for shape, reachability and valid packets.
 require('./packets.js'); for (const f of ['core', 'services', 'security', 'enterprise', 'paloalto-ngfw', 'prisma-sase']) require('./lessons/' + f + '.js');
+require('./figures.js');
 const assert = require('assert'); let packets = 0, bytes = 0;
 const u16 = (b, i) => b[i] * 256 + b[i + 1];
 assert.equal(new Set(LESSONS.map(l => l.id)).size, LESSONS.length, 'ids are unique');
@@ -35,4 +36,9 @@ for (const l of LESSONS) {
     if (rec >= 0 && p.proto === 'TLS') { const n = u16(p.fields[rec].bytes, 0), next = p.fields.slice(rec + 1).findIndex(f => f.name === 'Content type'); assert.equal(p.fields.slice(rec + 1, next < 0 ? undefined : rec + 1 + next).reduce((s, f) => s + f.bytes.length, 0), n, at + ': TLS record length'); }
   }
 }
+// the zone picture: which rule decides each flow, by default and with rules switched
+const by = (id, sw = {}) => ZONES.rules[ZONES.decide(ZONES.flows.find(f => f.id === id), Object.fromEntries(ZONES.rules.map(r => [r.id, sw[r.id] ?? r.on])))].id;
+assert.deepEqual(ZONES.flows.map(f => by(f.id)), ['web-out', 'block-listed', 'interzone-default', 'publish-web', 'interzone-default', 'admin-ssh', 'interzone-default', 'intrazone-default', 'intrazone-default']);
+assert.equal(by('bad', { 'block-listed': false }), 'web-out'); assert.equal(by('same', { 'deny-all': true }), 'deny-all'); assert.equal(by('web', { 'web-out': false }), 'interzone-default');
+for (const l of LESSONS) if (l.fig) assert(FIGURES[l.fig], l.id + ': unknown figure');
 console.log(`${LESSONS.length} lessons, ${LESSONS.reduce((s, l) => s + l.st.length, 0)} steps, ${packets} packets, ${bytes} bytes: all valid`);

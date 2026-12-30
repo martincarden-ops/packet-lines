@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Packet Lines</title>
-<meta name="claude:search" content="Interactive network protocol course for senior engineers. Pick one of 63 lessons, from TCP and BGP to OSPF, VXLAN, Palo Alto NGFW and Prisma SASE with ION devices, then step through its packets on a metro-style network map or a sequence diagram. Every packet is decoded byte by byte, with field notes, PAN-OS troubleshooting commands, Wireshark filters and an incident question. A protocol explorer and packet visualiser.">
+<meta name="claude:search" content="Interactive network protocol course for senior engineers. Pick one of 65 lessons, from TCP and BGP to OSPF, VXLAN, Palo Alto NGFW and Prisma SASE with ION devices, then step through its packets on a metro-style network map or a sequence diagram. Every packet is decoded byte by byte, with field notes, PAN-OS troubleshooting commands, Wireshark filters and an incident question. A protocol explorer and packet visualiser.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -26,6 +26,7 @@
       <div id="title"><strong id="group"></strong><h2></h2><p></p></div>
       <div id="views" role="group" aria-label="View"><button data-v="map">Map</button><button data-v="seq">Sequence</button></div>
     </section>
+    <section id="fig" aria-label="Interactive picture"></section>
     <div id="canvas"></div>
     <div id="controls" role="group" aria-label="Playback">
       <button id="prev">Back</button><button id="play">Play</button><button id="next">Next</button><button id="reset">Restart</button>
@@ -48,6 +49,7 @@
 <script src="lessons/enterprise.js"></script>
 <script src="lessons/paloalto-ngfw.js"></script>
 <script src="lessons/prisma-sase.js"></script>
+<script src="figures.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

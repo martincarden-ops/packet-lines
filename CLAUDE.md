@@ -9,6 +9,7 @@ Inspired by the idea of Protocol Explorer by Dilum Sanjaya. All text, code and d
 ## Lesson format
 `{ id, n: name, s: subtitle, c: 'core'|'app'|'sec'|'ent'|'fw'|'sase', L: OSI layer, map, f: {facts}, intro, st: [steps], ops: [3 field notes], cli: [commands], wf: Wireshark filter, q: [question, [right, wrong, wrong], why] }`
 - Optional `ref: { title, note, warn?: [warnings shown above the commands], groups: [[heading, [[command, what it tells you]]]] }`: a full-width command reference below the lesson.
+- Optional `fig: 'zones' | 'box'`: an interactive picture from `figures.js`, shown above the map. The zone picture's rule logic (`ZONES`) is checked by `test.js`.
 - `map: 'pc-gw-net-web, net-dns'`: the first chain is the main line, later chains branch off. Every sender and receiver must be on it.
 - Step: `[title, text, packets]`. Use `[]` for a step with no packet.
 - Packet: `[from, to, spec, 'PROTO|what it says', payload, options]`

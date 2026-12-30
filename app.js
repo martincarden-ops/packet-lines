@@ -25,7 +25,8 @@ function open(id) {
   document.body.className = lesson.c; $('#rail').classList.remove('open'); $('#menu').setAttribute('aria-expanded', 'false');
   $('#group').textContent = CATS[lesson.c]; $('#title h2').textContent = lesson.n; $('#title p').textContent = lesson.intro;
   $('#facts').innerHTML = `<h3>At a glance</h3><dl>${Object.entries(lesson.f).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p class="small">OSI layer</p><div id="osi">${[1, 2, 3, 4, 5, 6, 7].map(n => `<span${n === lesson.L ? ' class="on"' : ''}>${n}</span>`).join('')}</div>`;
-  $('tbody').innerHTML = packets.map((p, i) => `<tr data-p="${i}"><td><button aria-label="Show packet ${i + 1}">${i + 1}</button></td><td>${p.time.toFixed(4)}</td><td>${esc(p.src)}</td><td>${esc(p.dst)}</td><td>${esc(p.proto)}</td><td>${esc(p.info)}</td><td>${p.size}</td></tr>`).join('');
+  $('#packets tbody').innerHTML = packets.map((p, i) => `<tr data-p="${i}"><td><button aria-label="Show packet ${i + 1}">${i + 1}</button></td><td>${p.time.toFixed(4)}</td><td>${esc(p.src)}</td><td>${esc(p.dst)}</td><td>${esc(p.proto)}</td><td>${esc(p.info)}</td><td>${p.size}</td></tr>`).join('');
+  const fig = $('#fig'); fig.innerHTML = ''; fig.onclick = fig.onchange = FIGURES.resize = null; if (lesson.fig) FIGURES[lesson.fig](fig);
   drawJob(); drawList(); go(0, false);
 }
 function drawJob() {
@@ -46,7 +47,7 @@ function go(i, animate = true) {
   $('#step').innerHTML = `<div id="dots">${lesson.st.map((x, n) => `<button data-s="${n}" aria-label="Step ${n + 1}: ${esc(x[0])}" class="${n < e.step ? 'past' : ''}"${n === e.step ? ' aria-current="step"' : ''}></button>`).join('')}</div><p class="small">Step ${e.step + 1} of ${lesson.st.length}</p><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p>`;
   $('#prev').disabled = at === 0; $('#next').disabled = at === events.length - 1;
   const cur = e.p >= 0 ? e.p : events.slice(0, at).findLast(x => x.p >= 0)?.p ?? -1;
-  document.querySelectorAll('tbody tr').forEach((r, n) => { r.className = (n === e.p ? 'now ' : n > cur ? 'later ' : '') + (packets[n].lost ? 'lost' : ''); });
+  document.querySelectorAll('#packets tbody tr').forEach((r, n) => { r.className = (n === e.p ? 'now ' : n > cur ? 'later ' : '') + (packets[n].lost ? 'lost' : ''); });
   if (events.length === seen.size && !done[lesson.id]) { done[lesson.id] = 1; store.set('done', done); drawList(); }
   drawBytes(); draw(animate);
 }
@@ -140,7 +141,7 @@ $('#next').addEventListener('click', () => { stop(); go(at + 1); });
 $('#prev').addEventListener('click', () => { stop(); go(at - 1); });
 $('#reset').addEventListener('click', () => { stop(); go(0); });
 $('#step').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { stop(); go(events.findIndex(x => x.step === +b.dataset.s)); $(`#dots [data-s="${b.dataset.s}"]`).focus(); } });
-$('tbody').addEventListener('click', e => { const r = e.target.closest('tr'); if (r) toPacket(+r.dataset.p); });
+$('#packets tbody').addEventListener('click', e => { const r = e.target.closest('tr'); if (r) toPacket(+r.dataset.p); });
 $('#canvas').addEventListener('click', e => { const g = e.target.closest('.msg'); if (g) toPacket(+g.dataset.p); });
 $('#bytes').addEventListener('click', e => { const f = e.target.closest('[data-f]'); if (f) pick(+f.dataset.f, f.closest('#hex') ? 'hex' : 'list'); });
 $('#job').addEventListener('click', async e => {
@@ -156,6 +157,6 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
 });
 addEventListener('hashchange', () => open(location.hash.slice(1)));
-let width = 0; const sizer = new ResizeObserver(() => { const w = $('#canvas').clientWidth; if (w !== width) { width = w; draw(false); } });
+let width = 0; const sizer = new ResizeObserver(() => { const w = $('#canvas').clientWidth; if (w !== width) { width = w; draw(false); FIGURES.resize?.(); } });
 open(location.hash.slice(1)); sizer.observe($('#canvas'));
 }
