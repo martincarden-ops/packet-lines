@@ -4,6 +4,7 @@ Inspired by the idea of Protocol Explorer by Dilum Sanjaya. All text, code and d
 
 ## Files
 - `packets.js`: example network (`NODES`), payload helpers (`dns`, `hello`, `tls`, `open3`, `bye`, `rtp`) and the encoder that builds real bytes, lengths and checksums.
+- `finder.js`: the ION fault finder (#fault-finder). `FAULTS` is the decision tree and `FINDER` draws it. `test.js` walks every path.
 - `lessons/*.js`: content only. `app.js`: interface. `style.css`: look. `test.js`: run `node test.js` after every lesson change.
 
 ## Lesson format
@@ -18,7 +19,7 @@ Inspired by the idea of Protocol Explorer by Dilum Sanjaya. All text, code and d
   - options: `src dst ttl mac wait lost seq ack sack win c as smac vlan tos nock peer copy np` (`c` separates two connections on one port; `as` answers in another node's name)
 
 ## Middleboxes
-Set `gw: 'fw'` on a lesson to name its default gateway. `peer` is the real far end of a connection, `copy: 1` repeats the last segment one hop later, `np` is the client port after NAT. See `via()` in `lessons/paloalto-ngfw.js`.
+Set `gw: 'fw'` on a lesson to name its default gateway. `peer` is the real far end of a connection, `copy: 1` repeats the last segment one hop later, `np` is the client port after NAT, `mss` is the MSS in a SYN (1460 if left out). See `via()` in `lessons/paloalto-ngfw.js`.
 
 ## Vendor lessons
 Keep the two lines apart: `paloalto-ngfw.js` (group `fw`) is PAN-OS only, `prisma-sase.js` (group `sase`) is ION, Prisma SD-WAN and Prisma Access only. Check claims against docs.paloaltonetworks.com and link the page in `doc: [[title, url]]`. Say when something varies by release.

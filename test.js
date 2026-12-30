@@ -1,6 +1,6 @@
 // node test.js: checks every lesson for shape, reachability and valid packets.
 require('./packets.js'); for (const f of ['core', 'services', 'security', 'enterprise', 'paloalto-ngfw', 'prisma-sase']) require('./lessons/' + f + '.js');
-require('./figures.js');
+require('./figures.js'); require('./finder.js');
 const assert = require('assert'); let packets = 0, bytes = 0;
 const u16 = (b, i) => b[i] * 256 + b[i + 1];
 assert.equal(new Set(LESSONS.map(l => l.id)).size, LESSONS.length, 'ids are unique');
@@ -41,4 +41,17 @@ const by = (id, sw = {}) => ZONES.rules[ZONES.decide(ZONES.flows.find(f => f.id 
 assert.deepEqual(ZONES.flows.map(f => by(f.id)), ['web-out', 'block-listed', 'interzone-default', 'publish-web', 'interzone-default', 'admin-ssh', 'interzone-default', 'intrazone-default', 'intrazone-default']);
 assert.equal(by('bad', { 'block-listed': false }), 'web-out'); assert.equal(by('same', { 'deny-all': true }), 'deny-all'); assert.equal(by('web', { 'web-out': false }), 'interzone-default');
 for (const l of LESSONS) if (l.fig) assert(FIGURES[l.fig], l.id + ': unknown figure');
+// the ION fault finder: every branch leads to an end, nothing is orphaned, lessons and placeholders exist
+{
+  const N = FAULTS.nodes, reached = new Set(); let paths = 0;
+  const walk = (id, path) => {
+    const n = N[id]; assert(n, `fault finder: ${path.at(-1)} leads to unknown ${id}`); assert(!path.includes(id), 'fault finder: loop ' + [...path, id].join(' > ')); reached.add(id);
+    assert(n.t && n.d, id + ': text missing'); for (const c of n.cmd || []) assert(!/[{}]/.test(FINDER.fill(c)) && (c.match(/"/g) || []).length % 2 === 0, `${id}: bad command ${c}`);
+    if (n.who) { paths++; assert(!n.a && LESSONS.some(l => l.id === n.see), id + ': bad end'); return; }
+    assert(n.cmd?.length && n.a?.length > 1, id + ': needs a command and two answers'); for (const [t, to] of n.a) { assert(t); walk(to, [...path, id]); }
+  };
+  for (const [id, t, s, first] of FAULTS.symptoms) { assert(id && t && s); walk(first, ['symptom ' + id]); }
+  for (const id in N) assert(reached.has(id), 'fault finder: nothing leads to ' + id);
+  console.log(`fault finder: ${FAULTS.symptoms.length} symptoms, ${Object.values(N).filter(n => !n.who).length} checks, ${Object.values(N).filter(n => n.who).length} causes, ${paths} paths: all valid`);
+}
 console.log(`${LESSONS.length} lessons, ${LESSONS.reduce((s, l) => s + l.st.length, 0)} steps, ${packets} packets, ${bytes} bytes: all valid`);

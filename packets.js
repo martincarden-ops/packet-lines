@@ -154,7 +154,7 @@ function encodeLesson(lesson) {
         L('Flags', [bits], [...fl].map(c => ({ F: 'FIN', S: 'SYN', R: 'RST', P: 'PSH', A: 'ACK' }[c])).join(', '));
         L('Window', be(o.win ?? 64240, 2), o.win ?? 64240, syn ? 'Never scaled in a SYN' : 'Multiply by the scale agreed in the SYN');
         const c = L('Checksum', [0, 0]); L('Urgent pointer', [0, 0], 0);
-        if (syn) { L('Option: MSS', [2, 4, ...be(1460, 2)], 1460); L('Option: window scale', [1, 3, 3, 7], 'x128'); L('Option: SACK permitted', [1, 1, 4, 2], 'yes'); }
+        if (syn) { L('Option: MSS', [2, 4, ...be(o.mss || 1460, 2)], o.mss || 1460); L('Option: window scale', [1, 3, 3, 7], 'x128'); L('Option: SACK permitted', [1, 1, 4, 2], 'yes'); }
         else if (o.sack) L('Option: SACK', [1, 1, 5, 10, ...o.sack.flatMap(x => be((w.isn[you] + x) % 2 ** 32, 4))], o.sack.join(' to '), 'Bytes received beyond the gap');
         seal(c, [{ bytes: pseudo(6, plen + 20 + opt) }, ...T, ...P]);
         w.last = [rel, other];

@@ -22,7 +22,7 @@ function drawList() {
 function open(id) {
   stop(); lesson = LESSONS.find(l => l.id === id) || LESSONS[0]; packets = encodeLesson(lesson); seen = new Set();
   events = lesson.st.flatMap((s, i) => { const p = packets.map((x, n) => [x, n]).filter(([x]) => x.step === i); return p.length ? p.map(([, n]) => ({ step: i, p: n })) : [{ step: i, p: -1 }]; });
-  document.body.className = lesson.c; $('#rail').classList.remove('open'); $('#menu').setAttribute('aria-expanded', 'false');
+  document.body.className = lesson.c; $('#finder').hidden = true; $('#tofinder').removeAttribute('aria-current'); $('#rail').classList.remove('open'); $('#menu').setAttribute('aria-expanded', 'false');
   $('#group').textContent = CATS[lesson.c]; $('#title h2').textContent = lesson.n; $('#title p').textContent = lesson.intro;
   $('#facts').innerHTML = `<h3>At a glance</h3><dl>${Object.entries(lesson.f).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p class="small">OSI layer</p><div id="osi">${[1, 2, 3, 4, 5, 6, 7].map(n => `<span${n === lesson.L ? ' class="on"' : ''}>${n}</span>`).join('')}</div>`;
   $('#packets tbody').innerHTML = packets.map((p, i) => `<tr data-p="${i}"><td><button aria-label="Show packet ${i + 1}">${i + 1}</button></td><td>${p.time.toFixed(4)}</td><td>${esc(p.src)}</td><td>${esc(p.dst)}</td><td>${esc(p.proto)}</td><td>${esc(p.info)}</td><td>${p.size}</td></tr>`).join('');
@@ -130,6 +130,13 @@ function pick(i, from) {
   const box = $(from === 'hex' ? '#fields' : '#hex'), t = box.querySelector('.on'); if (t) box.scrollTop += t.getBoundingClientRect().top - box.getBoundingClientRect().top - 40;
 }
 
+/* ---------- ION fault finder (finder.js) ---------- */
+function find() {
+  stop(); cancelAnimationFrame(frame); lesson = null; document.body.className = 'sase finding'; $('#finder').hidden = false; $('#tofinder').setAttribute('aria-current', 'page');
+  $('#rail').classList.remove('open'); $('#menu').setAttribute('aria-expanded', 'false'); drawList(); scrollTo(0, 0);
+}
+const show = () => { const id = location.hash.slice(1); if (id === 'fault-finder') return find(); const was = !lesson; open(id); if (was) scrollTo(0, 0); };
+
 /* ---------- events ---------- */
 const toPacket = n => { stop(); go(events.findIndex(e => e.p === n)); };
 $('#search').addEventListener('input', drawList);
@@ -152,11 +159,12 @@ $('#job').addEventListener('click', async e => {
 });
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,select')) return;
+  if (!lesson && e.key !== '/') return;
   if (e.key === 'ArrowRight') { stop(); go(at + 1); } else if (e.key === 'ArrowLeft') { stop(); go(at - 1); }
   else if (e.key === ' ' && !e.target.closest('button,a')) play(); else if (e.key === '/') { $('#rail').classList.add('open'); $('#search').focus(); } else return;
   e.preventDefault();
 });
-addEventListener('hashchange', () => open(location.hash.slice(1)));
-let width = 0; const sizer = new ResizeObserver(() => { const w = $('#canvas').clientWidth; if (w !== width) { width = w; draw(false); FIGURES.resize?.(); } });
-open(location.hash.slice(1)); sizer.observe($('#canvas'));
+addEventListener('hashchange', show);
+let width = 0; const sizer = new ResizeObserver(() => { const w = $('#canvas').clientWidth; if (w && lesson && w !== width) { width = w; draw(false); FIGURES.resize?.(); } });
+FINDER.start($('#finder'), esc); show(); sizer.observe($('#canvas'));
 }
