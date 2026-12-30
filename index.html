@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Packet Lines</title>
+<meta name="claude:search" content="Interactive network protocol course for senior engineers. Pick one of 59 lessons, from TCP and BGP to OSPF, VXLAN, Palo Alto NGFW and Prisma SASE with ION devices, then step through its packets on a metro-style network map or a sequence diagram. Every packet is decoded byte by byte, with field notes, PAN-OS troubleshooting commands, Wireshark filters and an incident question. A protocol explorer and packet visualiser.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Packet Lines</h1>
+  <p id="progress" role="status"></p>
+  <button id="menu" aria-expanded="false" aria-controls="rail">All protocols</button>
+</header>
+<main>
+  <nav id="rail" aria-label="Protocols">
+    <label for="search">Find a protocol, port or RFC</label>
+    <input id="search" type="search" placeholder="443, routing, 9000…" autocomplete="off">
+    <div id="cats" role="group" aria-label="Filter"></div>
+    <div id="list"></div>
+  </nav>
+  <div id="stage">
+    <section id="top" aria-label="Lesson">
+      <div id="title"><strong id="group"></strong><h2></h2><p></p></div>
+      <div id="views" role="group" aria-label="View"><button data-v="map">Map</button><button data-v="seq">Sequence</button></div>
+    </section>
+    <div id="canvas"></div>
+    <div id="controls" role="group" aria-label="Playback">
+      <button id="prev">Back</button><button id="play">Play</button><button id="next">Next</button><button id="reset">Restart</button>
+      <label for="speed">Speed</label><select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+    <section id="step" aria-live="polite"></section>
+    <section id="packets"><h3>Packets</h3><div class="scroll"><table><thead><tr><th>No.</th><th>Time</th><th>From</th><th>To</th><th>Protocol</th><th>What it says</th><th>Bytes</th></tr></thead><tbody></tbody></table></div>
+      <p class="small">Example network and timings. Addresses are shown as the sender or receiver on the inside sees them, except where a lesson is about NAT. Independent course: not affiliated with or endorsed by any vendor named here.</p></section>
+  </div>
+  <aside>
+    <section id="bytes" aria-label="Packet bytes"></section>
+    <section id="facts"></section>
+  </aside>
+</main>
+<section id="job"></section>
+<script src="packets.js"></script>
+<script src="lessons/core.js"></script>
+<script src="lessons/services.js"></script>
+<script src="lessons/security.js"></script>
+<script src="lessons/enterprise.js"></script>
+<script src="lessons/paloalto-ngfw.js"></script>
+<script src="lessons/prisma-sase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
