@@ -30,7 +30,8 @@ const NODES = {
   ion:  ['Branch ION', '10.20.0.1'], dci: ['DC ION', '203.0.113.10'], ctl: ['Controller', '198.51.100.80'],
   isp1: ['Circuit 1', ''], isp2: ['Circuit 2', ''], pa: ['Prisma Access', '203.0.113.200'],
   saas: ['SaaS app', '203.0.113.150'], mob: ['Remote user', '198.51.100.201'], dcfw: ['DC firewall', '198.51.100.1'],
-  ocsp: ['OCSP responder', '198.51.100.90']
+  ocsp: ['OCSP responder', '198.51.100.90'],
+  iona: ['ION A', '10.20.0.3'], ionb: ['ION B', '10.20.0.4'], lsw: ['L3 switch', '10.20.255.2'], core: ['DC core', '10.30.0.2']
 };
 const PUBLIC_IP = '192.0.2.10'; // the gateway's NAT address
 
@@ -185,7 +186,7 @@ function encodeLesson(lesson) {
     } else if (proto) {
       layer = 'IPv4'; const n = flat([...T, ...P]).length + 20, ttl = o.ttl ?? (/^224\.|^239\./.test(dst) && kind === 'igmp' ? 1 : 64), id = be(hash(label + from) & 65535, 2);
       const h = [0x45, o.tos || 0, ...be(n, 2), ...id, 0x40, 0, ttl, proto, 0, 0, ...ip4(src), ...ip4(dst)], c = be(checksum(h), 2);
-      add('Version and header length', [0x45], 'IPv4, 20 bytes'); add('DSCP and ECN', [o.tos || 0], o.tos === 0xc0 ? 'CS6, network control' : 'best effort'); add('Total length', be(n, 2), n); add('Identification', id, hx(id));
+      add('Version and header length', [0x45], 'IPv4, 20 bytes'); add('DSCP and ECN', [o.tos || 0], { 0xc0: 'CS6, network control', 0xb8: 'EF, voice', 0x28: 'AF11, bulk data' }[o.tos] || 'best effort'); add('Total length', be(n, 2), n); add('Identification', id, hx(id));
       add('Flags and offset', [0x40, 0], "don't fragment"); add('TTL', [ttl], ttl, 'Drops by one at each router'); add('Protocol', [proto], { 1: 'ICMP', 2: 'IGMP', 6: 'TCP', 17: 'UDP', 50: 'ESP', 89: 'OSPF', 112: 'VRRP' }[proto]); add('Header checksum', c, hx(c), 'Computed from this packet');
       add('Source', ip4(src), src); add('Destination', ip4(dst), dst);
     }
