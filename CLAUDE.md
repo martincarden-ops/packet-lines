@@ -4,6 +4,7 @@ Inspired by the idea of Protocol Explorer by Dilum Sanjaya. All text, code and d
 
 ## Files
 - `packets.js`: example network (`NODES`), payload helpers (`dns`, `hello`, `tls`, `open3`, `bye`, `rtp`) and the encoder that builds real bytes, lengths and checksums.
+- `ionfw.js`: the picture for the `ion-fw` lesson (`fig: 'ionfw'`). `IONFW` holds its rules and path logic, checked by `test.js`.
 - `finder.js`: the ION fault finder (#fault-finder). `FAULTS` is the decision tree and `FINDER` draws it. `test.js` walks every path.
 - `lessons/*.js`: content only. `app.js`: interface. `style.css`: look. `test.js`: run `node test.js` after every lesson change.
 

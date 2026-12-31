@@ -1,6 +1,6 @@
 // node test.js: checks every lesson for shape, reachability and valid packets.
 require('./packets.js'); for (const f of ['core', 'services', 'security', 'enterprise', 'paloalto-ngfw', 'prisma-sase']) require('./lessons/' + f + '.js');
-require('./figures.js'); require('./finder.js');
+require('./figures.js'); require('./ionfw.js'); require('./finder.js');
 const assert = require('assert'); let packets = 0, bytes = 0;
 const u16 = (b, i) => b[i] * 256 + b[i + 1];
 assert.equal(new Set(LESSONS.map(l => l.id)).size, LESSONS.length, 'ids are unique');
@@ -41,6 +41,15 @@ const by = (id, sw = {}) => ZONES.rules[ZONES.decide(ZONES.flows.find(f => f.id 
 assert.deepEqual(ZONES.flows.map(f => by(f.id)), ['web-out', 'block-listed', 'interzone-default', 'publish-web', 'interzone-default', 'admin-ssh', 'interzone-default', 'intrazone-default', 'intrazone-default']);
 assert.equal(by('bad', { 'block-listed': false }), 'web-out'); assert.equal(by('same', { 'deny-all': true }), 'deny-all'); assert.equal(by('web', { 'web-out': false }), 'interzone-default');
 for (const l of LESSONS) if (l.fig) assert(FIGURES[l.fig], l.id + ': unknown figure');
+// the ION firewall picture: where each path is cut, by default and with rules switched
+{
+  const R = Object.fromEntries(IONFW.rules.map(r => [r.id, r.on])), go = (id, sw = {}) => IONFW.run(IONFW.flows.find(f => f.id === id), { ...R, ...sw }), cuts = r => r.lanes.map(l => l.cut || 'out').join();
+  // lanes: internet, fabric, Prisma Access, private WAN
+  assert.equal(cuts(go('web')), 'fw,policy,out,policy'); assert.equal(cuts(go('meet')), 'out,policy,best,policy'); assert.equal(cuts(go('dc')), 'policy,out,policy,up');
+  assert.equal(go('fail').way, null); assert.equal(go('fail', { 'web-direct': true }).way.id, 'internet'); assert.equal(go('guest').way.id, 'internet');
+  assert.equal(cuts(go('gdc')), 'policy,fw,policy,fw'); assert.equal(go('in').way, null); assert.equal(go('adm').way.id, 'lan'); assert.equal(go('adm', { 'dc-admin': false }).way, null); assert.equal(go('next', { 'corp-tunnels': false }).way.id, 'cloud');
+  for (const f of IONFW.flows) { const r = IONFW.run(f, R), t = IONFW.tell(f, r); for (const [id] of IONFW.stops) if (!IONFW.skip(f, id) && (r.way || IONFW.stops.findIndex(s => s[0] === id) <= 7)) assert(t[id][0] && t[id][1] && !/undefined|null/.test(t[id][1]), f.id + ': text for ' + id); }
+}
 // the ION fault finder: every branch leads to an end, nothing is orphaned, lessons and placeholders exist
 {
   const N = FAULTS.nodes, reached = new Set(); let paths = 0;
