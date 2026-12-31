@@ -71,5 +71,5 @@ for (const l of LESSONS) if (l.fig) assert(FIGURES[l.fig], l.id + ': unknown fig
 }
 for (const l of LESSONS) for (const [t, u] of l.doc || []) assert(t && /^https:\/\/[^\s]+$/.test(u) && !/undefined/.test(u), l.id + ': bad link ' + u);
 for (const f in SCRIPTS) assert.equal(SCRIPTS[f], require('fs').readFileSync(__dirname + '/tools/' + f, 'utf8'), f + ': scripts.js and tools/ differ');
-for (const l of LESSONS) if (l.code) assert(SCRIPTS[l.code.file] && l.code.title && l.code.note && l.code.use.every(u => u.length === 2 && u[0].includes(l.code.file)), l.id + ': bad script');
+for (const l of LESSONS) if (l.code) assert(SCRIPTS[l.code.file] && l.code.title && l.code.note && l.code.steps.every(Boolean) && l.code.info.every(([h, r]) => h && r.every(x => x.length === 2 && x[0] && x[1])) && l.code.use.every(u => u.length === 2 && u[0].includes(l.code.file)), l.id + ': bad script');
 console.log(`${LESSONS.length} lessons, ${LESSONS.reduce((s, l) => s + l.st.length, 0)} steps, ${packets} packets, ${bytes} bytes: all valid`);

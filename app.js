@@ -36,9 +36,9 @@ function drawJob() {
   <section id="quiz"></section>${lesson.ref ? `<section id="ref"><h3>${esc(lesson.ref.title)}</h3><p class="small">${esc(lesson.ref.note)}</p>${lesson.ref.warn ? `<div class="warn"><strong>${lesson.ref.plain ? 'Know this before you decide' : 'Before you run these on a live device'}</strong><ul>${lesson.ref.warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}${lesson.ref.groups.map(([h, rows]) => `<h4>${esc(h)}</h4>${rows.map(([c, w]) => `<div class="cmd${lesson.ref.plain ? ' plain' : ''}">${lesson.ref.plain ? `<b>${esc(c)}</b>` : `<code>${esc(c)}</code>`}<span>${esc(w)}</span>${lesson.ref.plain ? '' : `<button class="copy" data-t="${esc(c)}" aria-label="Copy: ${esc(c)}">Copy</button>`}</div>`).join('')}`).join('')}</section>` : ''}${lesson.code ? drawCode(lesson.code) : ''}</div>`;
   drawQuiz();
 }
-function drawCode({ file, title, note, use }) {
+function drawCode({ file, title, note, steps, use, info }) {
   const run = use.map(([c, w]) => `<div class="cmd"><code>${esc(c)}</code><span>${esc(w)}</span><button class="copy" data-t="${esc(c)}" aria-label="Copy: ${esc(c)}">Copy</button></div>`).join('');
-  return `<section id="code"><h3>${esc(title)}</h3><p>${esc(note)}</p><p><button class="copy" data-t="${esc(SCRIPTS[file])}">Copy the script</button> <a href="https://martincarden-ops.github.io/packet-lines/tools/${esc(file)}" download>Download ${esc(file)}</a></p>${run}<pre tabindex="0" aria-label="${esc(file)}">${esc(SCRIPTS[file])}</pre></section>`;
+  return `<section id="code"><h3>${esc(title)}</h3><p>${esc(note)}</p><p><button class="copy" data-t="${esc(SCRIPTS[file])}">Copy the script</button> <a href="https://martincarden-ops.github.io/packet-lines/tools/${esc(file)}" download>Download ${esc(file)}</a></p><h4>To use it at work</h4><ol>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><h4>Commands</h4>${run}${info.map(([h, rows]) => `<h4>${esc(h)}</h4>${rows.map(([a, b]) => `<div class="cmd plain"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}`).join('')}<h4>The script</h4><pre tabindex="0" aria-label="${esc(file)}">${esc(SCRIPTS[file])}</pre></section>`;
 }
 function drawQuiz() {
   const [q, opts, why] = lesson.q, a = answers[lesson.id], shift = hash(lesson.id) % 3; // option 0 is always right in the data
