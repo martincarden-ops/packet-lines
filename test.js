@@ -1,6 +1,6 @@
 // node test.js: checks every lesson for shape, reachability and valid packets.
 require('./packets.js'); for (const f of ['core', 'services', 'security', 'enterprise', 'paloalto-ngfw', 'prisma-sase']) require('./lessons/' + f + '.js');
-require('./figures.js'); require('./ionfw.js'); require('./finder.js');
+require('./figures.js'); require('./ionfw.js'); require('./finder.js'); require('./sheet.js');
 const assert = require('assert'); let packets = 0, bytes = 0;
 const u16 = (b, i) => b[i] * 256 + b[i + 1];
 assert.equal(new Set(LESSONS.map(l => l.id)).size, LESSONS.length, 'ids are unique');
@@ -63,4 +63,11 @@ for (const l of LESSONS) if (l.fig) assert(FIGURES[l.fig], l.id + ': unknown fig
   for (const id in N) assert(reached.has(id), 'fault finder: nothing leads to ' + id);
   console.log(`fault finder: ${FAULTS.symptoms.length} symptoms, ${Object.values(N).filter(n => !n.who).length} checks, ${Object.values(N).filter(n => n.who).length} causes, ${paths} paths: all valid`);
 }
+// the command sheet: every command is also explained in a lesson or used by the fault finder, whatever the example address
+{
+  const plain = c => c.replace(/\d+(\.\d+){3}/g, 'IP').replace(/\s+#.*/, ''), known = new Set([...LESSONS.flatMap(l => [...l.cli, ...(l.ref?.groups || []).flatMap(g => g[1].map(r => r[0]))]), ...Object.values(FAULTS.nodes).flatMap(n => (n.cmd || []).map(c => FINDER.fill(c)))].map(plain));
+  let n = 0; for (const [h, rows] of SHEET.groups) for (const [c, w] of rows) { n++; assert(h && w && !/[{}]/.test(FINDER.fill(c)), 'command sheet: ' + c); assert(known.has(plain(FINDER.fill(c))), 'command sheet: not explained anywhere: ' + c); }
+  assert(SHEET.text().includes('dump overview')); console.log(`command sheet: ${n} commands, all explained elsewhere`);
+}
+for (const l of LESSONS) for (const [t, u] of l.doc || []) assert(t && /^https:\/\/[^\s]+$/.test(u) && !/undefined/.test(u), l.id + ': bad link ' + u);
 console.log(`${LESSONS.length} lessons, ${LESSONS.reduce((s, l) => s + l.st.length, 0)} steps, ${packets} packets, ${bytes} bytes: all valid`);

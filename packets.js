@@ -32,7 +32,8 @@ const NODES = {
   saas: ['SaaS app', '203.0.113.150'], mob: ['Remote user', '198.51.100.201'], dcfw: ['DC firewall', '198.51.100.1'],
   ocsp: ['OCSP responder', '198.51.100.90'],
   iona: ['ION A', '10.20.0.3'], ionb: ['ION B', '10.20.0.4'], lsw: ['L3 switch', '10.20.255.2'], core: ['DC core', '10.30.0.2'],
-  adm:  ['Adam', '10.99.0.50'], mgt: ['MGT port', '10.99.0.10']
+  adm:  ['Adam', '10.99.0.50'], mgt: ['MGT port', '10.99.0.10'],
+  zc:   ['Connector', '10.30.0.5'], ddns: ['DC DNS', '10.30.0.53']
 };
 const PUBLIC_IP = '192.0.2.10'; // the gateway's NAT address
 

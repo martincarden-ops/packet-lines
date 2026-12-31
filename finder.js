@@ -53,14 +53,14 @@ const FAULTS = (() => {
     arp: { t: 'Do the clients send to the new ION?', d: 'Compare the gateway’s MAC address in the client’s ARP table with the active ION.', cmd: ['tcpdump {l} args="-c 20 -e arp" show'], a: [['Clients still use the old MAC address', 'x-arp'], ['The MAC address is right', 'lan']] },
 
     // ends
-    'x-portal': { t: 'The ION is connected now', who: 'You', d: 'Check that you are looking at the right device and site, and reload the portal. If it drops again and again, watch the circuit under it.', see: 'ion-fabric' },
-    'x-dns': { t: 'The ION cannot resolve names', who: 'Whoever runs DNS', d: 'Test the DNS server from this port. Correct the server address in the port settings or in DHCP, then check the controller status again.', cmd: ['dig {w} 8.8.8.8 example.com'], see: 'ion-cli' },
-    'x-clock': { t: 'The clock or a certificate is wrong', who: 'You, then Palo Alto support', d: 'Certificates only work with the right time. Correct NTP first. If a certificate in dump overview has expired, open a support case.', see: 'ion-fabric' },
+    'x-portal': { t: 'The ION is connected now', who: 'You', d: 'Check that you are looking at the right device and site, and reload the portal. If it drops again and again, watch the circuit under it.', see: 'ion-start' },
+    'x-dns': { t: 'The ION cannot resolve names', who: 'Whoever runs DNS', d: 'Test the DNS server from this port. Correct the server address in the port settings or in DHCP, then check the controller status again.', cmd: ['dig {w} 8.8.8.8 example.com'], see: 'ion-dns' },
+    'x-clock': { t: 'The clock or a certificate is wrong', who: 'You, then Palo Alto support', d: 'Certificates only work with the right time. Correct NTP first. If a certificate in dump overview has expired, open a support case.', see: 'ion-start' },
     'x-support': { t: 'Collect the evidence and open a support case', who: 'Palo Alto support', d: 'The simple causes are excluded. Send the output of these steps with exact times. Also check that external NAT addresses and ports are right on both sides.', cmd: ['dump-support all file=case_SITE_ION_TIME'], see: 'ion-capture' },
     'x-link': { t: 'The WAN port has no link', who: 'On site, then the circuit provider', d: 'Check the cable, the SFP and the provider’s box. Compare speed and duplex on both ends.', cmd: ['dump interface status interface {w}'], see: 'ion-cli' },
     'x-addr': { t: 'The WAN port has no address or no default route', who: 'You, then the circuit provider', d: 'With DHCP or PPPoE, the provider has not given you an address. With a static one, compare address, mask and gateway with the provider’s letter.', see: 'ion-cli' },
     'x-circuit': { t: 'The circuit does not carry traffic', who: 'The circuit provider', d: 'The port is up, but nothing comes back from outside. Open a ticket with the circuit number, your address and the time. Check that users have moved to the second circuit.', cmd: ['traceroute {w} 8.8.8.8'], see: 'ion-path' },
-    'x-block443': { t: 'Something blocks the way to the controller', who: 'The firewall team in front of the ION', d: 'The internet works, but the controller does not answer. Allow TCP 443 out from the ION to the addresses that Palo Alto lists, and do not decrypt it.', see: 'ion-fabric' },
+    'x-block443': { t: 'Something blocks the way to the controller', who: 'The firewall team in front of the ION', d: 'The internet works, but the controller does not answer. Allow TCP 443 out from the ION to the addresses that Palo Alto lists, and do not decrypt it.', see: 'ion-start' },
     'x-lan': { t: 'The LAN side is down', who: 'On site, or the switch team', d: 'Check the cable, the switch port and its VLAN. The ION cannot serve users that it cannot see.', see: 'ion-cli' },
     'x-dhcp': { t: 'Users get no address', who: 'Whoever runs DHCP', d: 'Check that the DHCP server or relay runs on the right interface, and that the pool still has free addresses.', cmd: ['dump dhcp-server config all', 'dump dhcpstat all'], see: 'dhcp' },
     'x-client': { t: 'The request never reaches the ION', who: 'The LAN or desktop team', d: 'Check the laptop’s address, gateway and VLAN, and what DNS returned for the app. If you use sub-interfaces, make sure that you captured on the parent port.', see: 'ion-capture' },
@@ -105,6 +105,7 @@ const FINDER = {
   first: { c: '10.20.0.15', a: '10.30.0.21', p: '443', w: '1', l: '2' }, vals: {}, names: { c: 'Client address', a: 'App address', p: 'App port', w: 'WAN interface', l: 'LAN interface' },
   trail: [], symptom: null, // trail: [node id, index of the answer]
   fill(s) { return s.replace(/\{([capwl])\}/g, (m, k) => this.vals[k] || this.first[k]); },
+  set(k, v) { this.vals[k] = v.replace(/[^\w.:\/-]/g, '') || this.first[k]; }, // shared with the command sheet
   at() { const s = FAULTS.symptoms.find(x => x[0] === this.symptom); if (!s) return null; const t = this.trail.at(-1); return t ? FAULTS.nodes[t[0]].a[t[1]][1] : s[3]; },
   cmds(n, esc) { return (n.cmd || []).map(c => this.fill(c)).map(c => `<div class="fcmd"><code>${esc(c)}</code><button class="copy" data-t="${esc(c)}" aria-label="Copy: ${esc(c)}">Copy</button></div>`).join(''); },
   notes() {
@@ -136,7 +137,7 @@ const FINDER = {
       go();
     });
     box.addEventListener('input', e => {
-      const k = e.target.dataset.v; if (!k) return; this.vals[k] = e.target.value.replace(/[^\w.:\/-]/g, '') || this.first[k];
+      const k = e.target.dataset.v; if (!k) return; this.set(k, e.target.value);
       box.querySelector('#fcmds').innerHTML = this.cmds(FAULTS.nodes[this.at()], esc);
       const nb = box.querySelector('#fnotes button'); if (nb) nb.dataset.t = this.notes();
     });

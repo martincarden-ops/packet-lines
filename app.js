@@ -22,7 +22,7 @@ function drawList() {
 function open(id) {
   stop(); lesson = LESSONS.find(l => l.id === id) || LESSONS[0]; packets = encodeLesson(lesson); seen = new Set();
   events = lesson.st.flatMap((s, i) => { const p = packets.map((x, n) => [x, n]).filter(([x]) => x.step === i); return p.length ? p.map(([, n]) => ({ step: i, p: n })) : [{ step: i, p: -1 }]; });
-  document.body.className = lesson.c; $('#finder').hidden = true; $('#tofinder').removeAttribute('aria-current'); $('#rail').classList.remove('open'); $('#menu').setAttribute('aria-expanded', 'false');
+  document.body.className = lesson.c; tools(); $('#rail').classList.remove('open'); $('#menu').setAttribute('aria-expanded', 'false');
   $('#group').textContent = CATS[lesson.c]; $('#title h2').textContent = lesson.n; $('#title p').textContent = lesson.intro;
   $('#facts').innerHTML = `<h3>At a glance</h3><dl>${Object.entries(lesson.f).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p class="small">OSI layer</p><div id="osi">${[1, 2, 3, 4, 5, 6, 7].map(n => `<span${n === lesson.L ? ' class="on"' : ''}>${n}</span>`).join('')}</div>`;
   $('#packets tbody').innerHTML = packets.map((p, i) => `<tr data-p="${i}"><td><button aria-label="Show packet ${i + 1}">${i + 1}</button></td><td>${p.time.toFixed(4)}</td><td>${esc(p.src)}</td><td>${esc(p.dst)}</td><td>${esc(p.proto)}</td><td>${esc(p.info)}</td><td>${p.size}</td></tr>`).join('');
@@ -33,7 +33,7 @@ function drawJob() {
   const cmds = lesson.cli.join('\n');
   $('#job').innerHTML = `<div><section><h3>On the job</h3><ul>${lesson.ops.map(o => `<li>${esc(o)}</li>`).join('')}</ul></section>
   <section><h3>Try it on your own network</h3><pre>${esc(cmds)}</pre><button class="copy" data-t="${esc(cmds)}">Copy commands</button><p class="small" style="margin-top:14px">Wireshark display filter</p><pre>${esc(lesson.wf)}</pre><button class="copy" data-t="${esc(lesson.wf)}">Copy filter</button>${lesson.doc ? `<p class="small" style="margin-top:14px">Check against the vendor documentation</p><ul>${lesson.doc.map(([t, u]) => `<li><a href="${esc(u)}">${esc(t)}</a></li>`).join('')}</ul>` : ''}</section>
-  <section id="quiz"></section>${lesson.ref ? `<section id="ref"><h3>${esc(lesson.ref.title)}</h3><p class="small">${esc(lesson.ref.note)}</p>${lesson.ref.warn ? `<div class="warn"><strong>Before you run these on a live device</strong><ul>${lesson.ref.warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}${lesson.ref.groups.map(([h, rows]) => `<h4>${esc(h)}</h4>${rows.map(([c, w]) => `<div class="cmd"><code>${esc(c)}</code><span>${esc(w)}</span><button class="copy" data-t="${esc(c)}" aria-label="Copy: ${esc(c)}">Copy</button></div>`).join('')}`).join('')}</section>` : ''}</div>`;
+  <section id="quiz"></section>${lesson.ref ? `<section id="ref"><h3>${esc(lesson.ref.title)}</h3><p class="small">${esc(lesson.ref.note)}</p>${lesson.ref.warn ? `<div class="warn"><strong>${lesson.ref.plain ? 'Know this before you decide' : 'Before you run these on a live device'}</strong><ul>${lesson.ref.warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}${lesson.ref.groups.map(([h, rows]) => `<h4>${esc(h)}</h4>${rows.map(([c, w]) => `<div class="cmd${lesson.ref.plain ? ' plain' : ''}">${lesson.ref.plain ? `<b>${esc(c)}</b>` : `<code>${esc(c)}</code>`}<span>${esc(w)}</span>${lesson.ref.plain ? '' : `<button class="copy" data-t="${esc(c)}" aria-label="Copy: ${esc(c)}">Copy</button>`}</div>`).join('')}`).join('')}</section>` : ''}</div>`;
   drawQuiz();
 }
 function drawQuiz() {
@@ -130,12 +130,14 @@ function pick(i, from) {
   const box = $(from === 'hex' ? '#fields' : '#hex'), t = box.querySelector('.on'); if (t) box.scrollTop += t.getBoundingClientRect().top - box.getBoundingClientRect().top - 40;
 }
 
-/* ---------- ION fault finder (finder.js) ---------- */
-function find() {
-  stop(); cancelAnimationFrame(frame); lesson = null; document.body.className = 'sase finding'; $('#finder').hidden = false; $('#tofinder').setAttribute('aria-current', 'page');
+/* ---------- ION fault finder (finder.js) and command sheet (sheet.js) ---------- */
+const TOOLS = { 'fault-finder': ['finder', FINDER], 'ion-commands': ['sheet', SHEET] };
+function tools(on) { for (const [id] of Object.values(TOOLS)) { $('#' + id).hidden = id !== on; $('#to' + id).toggleAttribute('aria-current', id === on); if (id === on) $('#to' + id).setAttribute('aria-current', 'page'); } }
+function tool([id, T]) {
+  stop(); cancelAnimationFrame(frame); lesson = null; document.body.className = 'sase finding ' + id + 'ing'; T.draw($('#' + id), esc); tools(id);
   $('#rail').classList.remove('open'); $('#menu').setAttribute('aria-expanded', 'false'); drawList(); scrollTo(0, 0);
 }
-const show = () => { const id = location.hash.slice(1); if (id === 'fault-finder') return find(); const was = !lesson; open(id); if (was) scrollTo(0, 0); };
+const show = () => { const id = location.hash.slice(1); if (Object.hasOwn(TOOLS, id)) return tool(TOOLS[id]); const was = !lesson; open(id); if (was) scrollTo(0, 0); };
 
 /* ---------- events ---------- */
 const toPacket = n => { stop(); go(events.findIndex(e => e.p === n)); };
@@ -166,5 +168,5 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('hashchange', show);
 let width = 0; const sizer = new ResizeObserver(() => { const w = $('#canvas').clientWidth; if (w && lesson && w !== width) { width = w; draw(false); FIGURES.resize?.(); } });
-FINDER.start($('#finder'), esc); show(); sizer.observe($('#canvas'));
+FINDER.start($('#finder'), esc); SHEET.start($('#sheet'), esc); show(); sizer.observe($('#canvas'));
 }
