@@ -7,6 +7,7 @@ Inspired by the idea of Protocol Explorer by Dilum Sanjaya. All text, code and d
 - `ionfw.js`: the picture for the `ion-fw` lesson (`fig: 'ionfw'`). `IONFW` holds its rules and path logic, checked by `test.js`.
 - `finder.js`: the ION fault finder (#fault-finder). `FAULTS` is the decision tree and `FINDER` draws it. `test.js` walks every path.
 - `sheet.js`: the ION command sheet (#ion-commands), made to print on one A4 page. It shares its values with the fault finder. `test.js` checks that each command also stands in a lesson or in the fault finder.
+- `scripts.js`: scripts shown in a lesson through `code: { file, title, note, use: [[command, meaning]] }`. The text must equal `tools/<file>`: change both, `test.js` compares them.
 - `lessons/*.js`: content only. `app.js`: interface. `style.css`: look. `test.js`: run `node test.js` after every lesson change.
 
 ## Lesson format

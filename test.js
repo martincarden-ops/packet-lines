@@ -1,6 +1,6 @@
 // node test.js: checks every lesson for shape, reachability and valid packets.
 require('./packets.js'); for (const f of ['core', 'services', 'security', 'enterprise', 'paloalto-ngfw', 'prisma-sase']) require('./lessons/' + f + '.js');
-require('./figures.js'); require('./ionfw.js'); require('./finder.js'); require('./sheet.js');
+require('./scripts.js'); require('./figures.js'); require('./ionfw.js'); require('./finder.js'); require('./sheet.js');
 const assert = require('assert'); let packets = 0, bytes = 0;
 const u16 = (b, i) => b[i] * 256 + b[i + 1];
 assert.equal(new Set(LESSONS.map(l => l.id)).size, LESSONS.length, 'ids are unique');
@@ -70,4 +70,6 @@ for (const l of LESSONS) if (l.fig) assert(FIGURES[l.fig], l.id + ': unknown fig
   assert(SHEET.text().includes('dump overview')); console.log(`command sheet: ${n} commands, all explained elsewhere`);
 }
 for (const l of LESSONS) for (const [t, u] of l.doc || []) assert(t && /^https:\/\/[^\s]+$/.test(u) && !/undefined/.test(u), l.id + ': bad link ' + u);
+for (const f in SCRIPTS) assert.equal(SCRIPTS[f], require('fs').readFileSync(__dirname + '/tools/' + f, 'utf8'), f + ': scripts.js and tools/ differ');
+for (const l of LESSONS) if (l.code) assert(SCRIPTS[l.code.file] && l.code.title && l.code.note && l.code.use.every(u => u.length === 2 && u[0].includes(l.code.file)), l.id + ': bad script');
 console.log(`${LESSONS.length} lessons, ${LESSONS.reduce((s, l) => s + l.st.length, 0)} steps, ${packets} packets, ${bytes} bytes: all valid`);
