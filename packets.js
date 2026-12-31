@@ -34,7 +34,7 @@ const NODES = {
   iona: ['ION A', '10.20.0.3'], ionb: ['ION B', '10.20.0.4'], lsw: ['L3 switch', '10.20.255.2'], core: ['DC core', '10.30.0.2'],
   adm:  ['Adam', '10.99.0.50'], mgt: ['MGT port', '10.99.0.10'],
   zc:   ['Connector', '10.30.0.5'], ddns: ['DC DNS', '10.30.0.53'],
-  prn:  ['Printer', '10.20.0.70']
+  prn:  ['Printer', '10.20.0.70'], nms: ['Monitoring', '10.20.0.90']
 };
 const PUBLIC_IP = '192.0.2.10'; // the gateway's NAT address
 
